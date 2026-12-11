@@ -11,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import View
 
 from rinzler.core.app import Rinzler
+from rinzler.core import request_scope
 from rinzler.auth.base_auth_service import BaseAuthService
 from rinzler.core.response import Response
 from rinzler.core.route_mapping import RouteMapping
@@ -77,6 +78,19 @@ class Router(View):
 
     @csrf_exempt
     def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        """
+        Runs the request inside its own scope, so the authentication data it
+        sets is not seen by requests running concurrently on other threads.
+        :param request HttpRequest
+        :rtype: HttpResponse
+        """
+        token = request_scope.begin_request()
+        try:
+            return self.handle_request(request)
+        finally:
+            request_scope.end_request(token)
+
+    def handle_request(self, request: HttpRequest) -> HttpResponse:
         """
         Prepares for the CallBackResolver and handles the response and exceptions
         :param request HttpRequest
@@ -229,17 +243,14 @@ class Router(View):
 
     def get_authentication_data(self, bound_route, actual_params, request: HttpRequest) -> Union[dict, None]:
         """
-        Runs the pre-defined authentication service
+        Authentication data of the current request, for the response callback.
+        Reads what `authenticate` stored instead of authenticating again.
         :param bound_route str route matched
         :param actual_params dict actual url parameters
         :param request: HttpRequest request, coming from Django
-        :rtype: bool
+        :rtype: dict | None
         """
         if not self.__auth_service or not bound_route:
-            return None
-
-        auth_route = f"{request.method}_{self.route}{bound_route}"
-        if not self.__auth_service.authenticate(request, auth_route, actual_params):
             return None
 
         return self.__auth_service.auth_data

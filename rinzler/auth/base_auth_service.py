@@ -4,13 +4,17 @@ Base service for authenticating rinzler's requests
 
 from django.http.request import HttpRequest
 
+from rinzler.core.request_scope import RequestScoped
+
 
 class BaseAuthService:
     """
     BaseAuthService
     """
 
-    auth_data = {}  # Your authenticated data goes here
+    # Your authenticated data goes here. Per request inside Router.dispatch;
+    # see rinzler.core.request_scope.
+    auth_data = RequestScoped(dict)
 
     def authenticate(self, request: HttpRequest, auth_route: str, actual_params: dict) -> bool:
         """

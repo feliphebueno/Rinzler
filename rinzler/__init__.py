@@ -3,7 +3,7 @@ Main
 """
 
 __name__ = "Rinzler REST Framework"
-__version__ = "3.2.0"
+__version__ = "3.3.0"
 __author__ = ["Rinzler<github.com/feliphebueno>", "4ndr<github.com/4ndr>"]
 __license__ = "MIT"
 
