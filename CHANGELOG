@@ -1,4 +1,24 @@
 
+Version 3.3.0:
+- `app.auth_data` and `BaseAuthService.auth_data` are now kept per request.
+  Both objects exist once per process, so under a threaded worker (gunicorn
+  `gthread`) a request could read the authentication data set by another
+  request running at the same time. Under `gevent` the same happened whenever
+  a greenlet yielded between authentication and the handler, for example
+  while reading a request body that had not fully arrived.
+  `Router.dispatch` now opens a scope per request (`rinzler.core.request_scope`)
+  and the attribute is stored per instance inside it.
+- Outside a request (background threads, workers, tests) the attribute is a
+  plain instance attribute, as before. A thread started by a handler does not
+  inherit the request scope; run it with `contextvars.copy_context()` if it
+  needs that request's data.
+- A route the auth service lets through without authenticating no longer sees
+  the data left by the previous request: it reads `{}`. Code reading
+  `app.auth_data` before authentication, such as in `connect()`, also reads
+  `{}`.
+- The response callback receives the data stored by `authenticate` instead of
+  authenticating the request a second time.
+
 Version 3.2.0:
 Update 3.1.3
 - Rinzler now reports the exceptions it swallows to OpenTelemetry.

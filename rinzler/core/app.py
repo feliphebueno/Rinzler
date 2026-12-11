@@ -3,6 +3,7 @@ from logging import Logger, getLogger
 from django.urls import re_path
 
 from rinzler.auth.base_auth_service import BaseAuthService
+from rinzler.core.request_scope import RequestScoped
 from rinzler.core.route_mapping import RouteMapping
 from rinzler.logger.log import setup_logging
 
@@ -17,7 +18,8 @@ class Rinzler:
     app_name: str
     auth_service: BaseAuthService
     response_callback: callable
-    auth_data = {}
+    # Per request inside Router.dispatch; see rinzler.core.request_scope.
+    auth_data = RequestScoped(dict)
     allowed_headers = (
         "Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since,"
         " Origin, X-GitHub-OTP, X-Requested-With, Content-Checksum"
