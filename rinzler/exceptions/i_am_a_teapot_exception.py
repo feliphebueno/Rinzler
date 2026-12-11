@@ -1,6 +1,7 @@
 """
 I'm a teapot
 """
+
 from rinzler.exceptions import RinzlerHttpException
 
 

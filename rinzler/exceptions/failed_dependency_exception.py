@@ -1,6 +1,7 @@
 """
 Exception raised when depended on another request and that request failed.
 """
+
 from rinzler.exceptions import RinzlerHttpException
 
 

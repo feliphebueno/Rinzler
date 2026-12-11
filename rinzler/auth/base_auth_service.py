@@ -1,6 +1,7 @@
 """
 Base service for authenticating rinzler's requests
 """
+
 from django.http.request import HttpRequest
 
 

@@ -1,6 +1,7 @@
 """
 Exception raised when a request fails to authenticate
 """
+
 from rinzler.exceptions import RinzlerHttpException
 
 
