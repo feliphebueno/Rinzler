@@ -33,17 +33,11 @@ jobs:
       - name: Roda a suíte
         run: tox -e ${{ matrix.toxenv }}
 
-  # Informativo, de propósito: hoje o `black --check` reprova em 21 dos 32
-  # arquivos. Como gate obrigatório, deixaria o CI vermelho desde o primeiro
-  # dia — e CI cronicamente vermelho é CI que ninguém lê.
-  #
-  # A formatação deve ser feita num commit próprio e isolado, de preferência
-  # depois de haver testes cobrindo o router. Quando isso acontecer, remova o
-  # `continue-on-error` abaixo e este comentário.
+  # Gate obrigatório. As versões de black e flake8 ficam fixas no tox.ini:
+  # uma versão nova do black que mude o estilo não pode reprovar o CI sozinha.
   lint:
-    name: black + flake8 (informativo)
+    name: black + flake8
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
 

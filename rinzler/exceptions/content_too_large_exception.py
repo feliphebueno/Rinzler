@@ -1,6 +1,7 @@
 """
 Exception raised when a body request is larger than the app is set to process
 """
+
 from rinzler.exceptions import RinzlerHttpException
 
 

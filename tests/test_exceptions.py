@@ -67,9 +67,7 @@ def test_all_sixteen_exceptions_are_covered():
 
     modules = pathlib.Path(rinzler.exceptions.__file__).parent.glob("*_exception.py")
 
-    assert sorted(m.stem for m in modules) == sorted(
-        exc.__module__.rsplit(".", 1)[-1] for exc, _, _ in EXCEPTIONS
-    )
+    assert sorted(m.stem for m in modules) == sorted(exc.__module__.rsplit(".", 1)[-1] for exc, _, _ in EXCEPTIONS)
 
 
 @pytest.mark.parametrize(("exception", "status", "name"), EXCEPTIONS, ids=IDS)
